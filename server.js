@@ -230,7 +230,7 @@ io.on("connection", function (socket) {
     sendResult(ack, { ok: true });
   });
 
-  socket.on("game:reset", function (ack) {
+  socket.on("game:reset", function (_payload, ack) {
     const room = getRoom(socket);
     if (!room || !room.players.some(function (player) {
       return player && player.id === socket.id;
