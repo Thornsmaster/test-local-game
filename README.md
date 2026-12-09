@@ -57,3 +57,15 @@ Der Server läuft auf deinem eigenen PC. Im Heimnetz oder Schulnetz wird er übe
 - Neue Runde starten und Raum verlassen.
 
 Das Projekt ist ein erster LAN-Prototyp und noch nicht für öffentliche Server oder nicht vertrauenswürdige Netzwerke gehärtet.
+
+
+## Ohne Installation testen (zwei Fenster auf einem PC)
+
+Für einen schnellen Oberflächentest brauchst du Node.js nicht:
+
+1. Öffne **two-window-test.html** direkt aus dem Repository und lade die Datei herunter.
+2. Öffne die heruntergeladene HTML-Datei per Doppelklick im Browser.
+3. Klicke auf **Zweites Fenster öffnen**.
+4. Spiele abwechselnd in Fenster 1 (X) und Fenster 2 (O).
+
+Diese einzelne HTML-Datei synchronisiert die beiden Fenster über die Browser-Fensterkommunikation. Sie testet den Spielablauf auf einem PC, aber nicht den Node.js-Server oder die Verbindung zwischen verschiedenen Geräten.
