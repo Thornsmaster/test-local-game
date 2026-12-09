@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Play – Zwei-Fenster-Test</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#1b2437;--line:#34415a;--text:#f4f6fb;--muted:#a0abc0;--purple:#b7a3ff;--blue:#8ebeff;--green:#80e2b9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#2b3652 0,var(--bg) 62%);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(620px,100%)}.brand{font-weight:800;letter-spacing:-.4px;margin-bottom:32px;color:#fff}.brand span{color:var(--purple)}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--purple);margin:0 0 10px}h1{font-size:clamp(34px,7vw,52px);line-height:1.05;letter-spacing:-2px;margin:0}h1 span{color:var(--purple)}.sub{color:var(--muted);max-width:510px;margin:14px 0 25px}.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(31,42,63,.96),rgba(22,30,46,.96));padding:22px;box-shadow:0 22px 65px #0003}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.role{display:flex;align-items:center;gap:9px;font-weight:700}.symbol{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:23px;background:#a78bfa20;color:var(--purple)}.role.o .symbol{background:#70a7ff20;color:var(--blue)}.status{font-size:11px;color:var(--muted);text-align:right}.status strong{color:var(--green)}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.player{border:1px solid var(--line);border-radius:11px;padding:12px;display:flex;align-items:center;gap:10px;background:#10182770}.player b{display:block;font-size:12px}.player small{display:block;color:var(--muted);font-size:10px}.player.active{border-color:#a78bfa80;background:#a78bfa0c}.player.o-active{border-color:#70a7ff80;background:#70a7ff0c}.mini{font-size:22px;font-weight:700;width:23px;text-align:center}.x{color:var(--purple)}.o{color:var(--blue)}.message{padding:12px 14px;border:1px solid #a78bfa30;border-radius:10px;background:#a78bfa0b;margin:0 0 14px;text-align:center;font-size:13px;color:#d9d2fa}.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,390px);margin:0 auto}.cell{aspect-ratio:1;border:1px solid var(--line);border-radius:13px;background:#111a2a;color:var(--text);font-size:clamp(48px,12vw,76px);font-weight:500;cursor:pointer;transition:.15s}.cell:disabled{cursor:default}.cell:not(:disabled):hover{background:#a78bfa16;border-color:#a78bfa99}.cell.x{color:var(--purple)}.cell.o{color:var(--blue)}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:10px;padding:12px 17px;font-weight:750;font-size:12px;cursor:pointer}.primary{color:#111527;background:linear-gradient(100deg,#b9a5ff,#87baff)}.secondary{color:#dcd4ff;border:1px solid #a78bfa40;background:#a78bfa13}.help{font-size:11px;color:var(--muted);text-align:center;margin:15px 0 0}.notice{margin-top:16px;padding:13px 15px;border-radius:11px;background:#111a2a;border:1px solid var(--line);font-size:12px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:480px){body{padding:16px}.panel{padding:15px}.players{gap:7px}.player{padding:9px}.topline{align-items:flex-start;flex-direction:column}.status{text-align:left}}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">local<span>play</span> <small style="font-size:10px;color:#8492ac;font-weight:600;letter-spacing:1px">/ TEST-MODUS</small></div>
+  <p class="eyebrow" id="eyebrow">ZWEI FENSTER · EIN PC · KEINE INSTALLATION</p>
+  <h1>Tic-Tac-Toe.<br><span id="headlineAccent">Direkt im Browser.</span></h1>
+  <p class="sub" id="intro">Öffne ein zweites Spielerfenster und teste, ob beide Ansichten synchron bleiben. Das funktioniert lokal in deinem Browser – ohne Node.js und ohne zusätzliche Programme.</p>
+  <section class="panel">
+    <div class="topline">
+      <div class="role" id="myRole"><span class="symbol" id="mySymbol">×</span><span id="myRoleText">Du bist Spieler X</span></div>
+      <div class="status" id="connectionStatus">Zwei-Fenster-Test · <strong>lokal</strong></div>
+    </div>
+    <div class="players">
+      <div class="player" id="playerX"><span class="mini x">×</span><div><b>Spieler X</b><small>Fenster 1</small></div></div>
+      <div class="player" id="playerO"><span class="mini o">○</span><div><b>Spieler O</b><small>Fenster 2</small></div></div>
+    </div>
+    <p class="message" id="gameMessage" aria-live="polite">Klicke auf „Zweites Fenster öffnen“, um Spieler O zu starten.</p>
+    <div class="board" id="board" aria-label="Tic-Tac-Toe Spielfeld">
+      <button class="cell" data-i="0" aria-label="Feld 1"></button><button class="cell" data-i="1" aria-label="Feld 2"></button><button class="cell" data-i="2" aria-label="Feld 3"></button>
+      <button class="cell" data-i="3" aria-label="Feld 4"></button><button class="cell" data-i="4" aria-label="Feld 5"></button><button class="cell" data-i="5" aria-label="Feld 6"></button>
+      <button class="cell" data-i="6" aria-label="Feld 7"></button><button class="cell" data-i="7" aria-label="Feld 8"></button><button class="cell" data-i="8" aria-label="Feld 9"></button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="openSecond">Zweites Fenster öffnen ↗</button>
+      <button class="btn secondary" id="reset">↻ Neue Runde</button>
+    </div>
+    <p class="help" id="helpText">Du spielst X in diesem Fenster. Spieler O öffnet sich in einem zweiten Fenster.</p>
+  </section>
+  <div class="notice" id="notice">Hinweis: Das hier testet das Spiel zwischen zwei Browserfenstern auf demselben PC. Es ist noch kein Test des echten LAN-Servers – dafür brauchst du später weiterhin den Node.js-Server.</div>
+</main>
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const isSecond = params.get('player') === '2';
+  const cells = Array.from(document.querySelectorAll('.cell'));
+  const message = document.getElementById('gameMessage');
+  const xCard = document.getElementById('playerX');
+  const oCard = document.getElementById('playerO');
+  const openButton = document.getElementById('openSecond');
+  const resetButton = document.getElementById('reset');
+  let board = Array(9).fill(null);
+  let turn = 'X';
+  let winner = null;
+  let draw = false;
+  let secondWindow = null;
+  let connected = false;
+
+  function winningMark(b){
+    const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const line of lines){const [a,c,d]=line;if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];}
+    return null;
+  }
+  function snapshot(){return {type:'STATE',board:board.slice(),turn,winner,draw,connected};}
+  function sendState(){if(secondWindow&&!secondWindow.closed){secondWindow.postMessage(snapshot(),'*');}}
+  function render(){
+    cells.forEach((cell,i)=>{
+      const mark=board[i]; cell.textContent=mark==='X'?'×':mark==='O'?'○':'';
+      cell.classList.toggle('x',mark==='X');cell.classList.toggle('o',mark==='O');
+      cell.disabled=isSecond?(!connected||turn!=='O'||!!mark||!!winner||draw):(!secondWindow||secondWindow.closed||turn!=='X'||!!mark||!!winner||draw);
+    });
+    xCard.classList.toggle('active',!winner&&!draw&&turn==='X');
+    oCard.classList.toggle('o-active',!winner&&!draw&&turn==='O');
+    if(winner)message.textContent=winner==='X'?'Spieler X hat gewonnen! 🎉':'Spieler O hat gewonnen! 🎉';
+    else if(draw)message.textContent='Unentschieden! Gute Runde.';
+    else if(!connected)message.textContent='Klicke auf „Zweites Fenster öffnen“, um Spieler O zu starten.';
+    else message.textContent='Spieler '+turn+' ist am Zug.';
+    if(!isSecond)document.getElementById('connectionStatus').innerHTML='Fenster 2: <strong>'+(connected?'verbunden':'wartet')+'</strong>';
+  }
+  function acceptMove(mark,index){
+    if(!Number.isInteger(index)||index<0||index>8||board[index]||winner||draw||turn!==mark)return;
+    if(!connected)return;
+    board[index]=mark;winner=winningMark(board);draw=!winner&&board.every(Boolean);if(!winner&&!draw)turn=mark==='X'?'O':'X';
+    render();sendState();
+  }
+  function resetGame(){board=Array(9).fill(null);turn='X';winner=null;draw=false;render();sendState();}
+  if(isSecond){
+    document.getElementById('eyebrow').textContent='ZWEITES SPIELERFENSTER';
+    document.getElementById('headlineAccent').textContent='Du spielst O.';
+    document.getElementById('intro').textContent='Dieses Fenster ist Spieler O. Spiele hier deine Züge; das andere Fenster zeigt denselben Spielstand.';
+    document.getElementById('mySymbol').textContent='○';document.getElementById('mySymbol').style.color='var(--blue)';document.getElementById('mySymbol').style.background='#70a7ff20';
+    document.getElementById('myRoleText').textContent='Du bist Spieler O';
+    openButton.hidden=true;
+    document.getElementById('helpText').textContent='Du spielst O in diesem Fenster. Spieler X ist im ersten Fenster.';
+    document.getElementById('notice').textContent='Dieses Fenster ist mit dem Fenster verbunden, von dem es geöffnet wurde. Schließe es nicht, solange ihr spielt.';
+    if(window.opener){window.opener.postMessage({type:'PLAYER_READY'},'*');}
+    else{message.textContent='Kein Host-Fenster gefunden. Schließe dieses Fenster und öffne Spieler O über den Button im ersten Fenster.';cells.forEach(c=>c.disabled=true);}
+  }
+  window.addEventListener('message',function(event){
+    if(isSecond){
+      if(event.source!==window.opener||!event.data||event.data.type!=='STATE')return;
+      const s=event.data;board=s.board;turn=s.turn;winner=s.winner;draw=s.draw;connected=true;render();return;
+    }
+    if(!event.data)return;
+    if(event.data.type==='PLAYER_READY'&&secondWindow&&event.source===secondWindow){connected=true;render();sendState();}
+    if(event.data.type==='MOVE'&&secondWindow&&event.source===secondWindow){acceptMove('O',event.data.index);}
+    if(event.data.type==='RESET'&&secondWindow&&event.source===secondWindow){resetGame();}
+  });
+  cells.forEach(cell=>cell.addEventListener('click',function(){
+    const index=Number(cell.dataset.i);
+    if(isSecond){if(window.opener)window.opener.postMessage({type:'MOVE',index},'*');}
+    else acceptMove('X',index);
+  }));
+  resetButton.addEventListener('click',function(){if(isSecond){if(window.opener)window.opener.postMessage({type:'RESET'},'*');}else resetGame();});
+  openButton.addEventListener('click',function(){
+    if(secondWindow&&!secondWindow.closed){secondWindow.focus();return;}
+    const url=new URL(location.href);url.searchParams.set('player','2');
+    secondWindow=window.open(url.href,'localplay-player-two','width=620,height=850');
+    if(!secondWindow){message.textContent='Das zweite Fenster wurde blockiert. Erlaube Pop-ups für lokale Dateien und klicke erneut.';return;}
+    connected=false;render();
+  });
+  window.addEventListener('beforeunload',function(){if(!isSecond&&secondWindow&&!secondWindow.closed)secondWindow.close();});
+  if(!isSecond)render();
+})();
+</script>
+</body>
+</html>
