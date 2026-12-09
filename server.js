@@ -16,6 +16,22 @@ const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 app.use(express.static(path.join(__dirname, "public")));
 
+app.get("/api/network", function (_req, res) {
+  const addresses = [];
+  Object.values(os.networkInterfaces()).forEach(function (entries) {
+    (entries || []).forEach(function (entry) {
+      if (entry && entry.family === "IPv4" && !entry.internal &&
+          !addresses.some(function (item) { return item.ip === entry.address; })) {
+        addresses.push({
+          ip: entry.address,
+          url: "http://" + entry.address + ":" + PORT
+        });
+      }
+    });
+  });
+  res.json({ port: PORT, addresses: addresses });
+});
+
 app.get("/health", function (_req, res) {
   res.json({ ok: true, service: "test-local-game" });
 });
