@@ -11,6 +11,7 @@ const toast = document.getElementById("toast");
 let currentRoom = null;
 let myMark = null;
 let toastTimer = null;
+let localBaseUrl = null;
 
 function showToast(message) {
   toast.textContent = message;
@@ -19,6 +20,51 @@ function showToast(message) {
   toastTimer = setTimeout(function () {
     toast.classList.remove("visible");
   }, 2800);
+}
+
+async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch (_error) {
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.appendChild(field);
+    field.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (_copyError) {}
+    field.remove();
+    return copied;
+  }
+}
+
+async function loadNetworkAddress() {
+  try {
+    const response = await fetch("/api/network");
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!data.addresses || !data.addresses.length) return;
+
+    if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      localBaseUrl = window.location.origin;
+    } else {
+      const isPrivate = function (address) {
+        const parts = address.ip.split(".").map(Number);
+        return parts[0] === 10 ||
+          (parts[0] === 192 && parts[1] === 168) ||
+          (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31);
+      };
+      const selected = data.addresses.find(isPrivate) || data.addresses[0];
+      localBaseUrl = selected.url;
+    }
+
+    document.getElementById("networkUrl").textContent = localBaseUrl;
+    document.getElementById("networkAddress").hidden = false;
+  } catch (_error) {
+    // The game still works when the address helper is unavailable.
+  }
 }
 
 function playerName() {
@@ -171,14 +217,19 @@ document.getElementById("leaveButton").addEventListener("click", function () {
 
 document.getElementById("copyButton").addEventListener("click", async function () {
   if (!currentRoom) return;
-  const link = window.location.origin + window.location.pathname + "?room=" + currentRoom.code;
-  try {
-    await navigator.clipboard.writeText(link);
-    showToast("Lokaler Raumlink kopiert!");
-  } catch (_error) {
-    showToast("Raumcode " + currentRoom.code + " kopieren und weitergeben.");
-  }
+  const baseUrl = localBaseUrl || window.location.origin;
+  const link = baseUrl + window.location.pathname + "?room=" + currentRoom.code;
+  const copied = await copyText(link);
+  showToast(copied ? "Lokaler Raumlink kopiert!" : "Teile stattdessen den Raumcode " + currentRoom.code + ".");
 });
+
+document.getElementById("copyNetworkButton").addEventListener("click", async function () {
+  const link = localBaseUrl || window.location.origin;
+  const copied = await copyText(link);
+  showToast(copied ? "Lokale Server-Adresse kopiert!" : "Server-Adresse: " + link);
+});
+
+loadNetworkAddress();
 
 const params = new URLSearchParams(window.location.search);
 const inviteCode = params.get("room");
