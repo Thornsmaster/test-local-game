@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="Spiele kleine Multiplayer-Games direkt in deinem lokalen Netzwerk.">
+  <title>Local Play – Mini Games im Netzwerk</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Local Play Startseite">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+      <span>local<span class="brand-accent">play</span></span>
+    </a>
+    <div class="connection"><span class="connection-dot" id="connectionDot"></span><span id="connectionText">Verbinde…</span></div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <p class="eyebrow"><span class="eyebrow-line"></span> MINI GAMES · DEIN NETZWERK</p>
+      <h1>Zusammen spielen.<br><span>Ganz lokal.</span></h1>
+      <p class="intro-copy">Eine kleine Spielesammlung für dein WLAN oder LAN. Ein Gerät startet den Server, alle anderen spielen einfach im Browser mit.</p>
+    </section>
+
+    <section class="lobby-view" id="lobbyView">
+      <div class="name-card">
+        <label for="playerName">DEIN SPIELERNAME</label>
+        <input id="playerName" type="text" maxlength="18" placeholder="z. B. Phillip" autocomplete="nickname">
+      </div>
+
+      <div class="lobby-grid">
+        <article class="action-card create-card">
+          <div class="card-icon purple">＋</div>
+          <p class="card-kicker">DU BIST DER HOST</p>
+          <h2>Neuen Raum erstellen</h2>
+          <p>Erstelle ein Spiel und teile den Raumcode mit deinem Mitspieler.</p>
+          <form id="createForm">
+            <button class="primary-button" type="submit">Raum erstellen <span>→</span></button>
+          </form>
+        </article>
+
+        <article class="action-card join-card">
+          <div class="card-icon blue">↗</div>
+          <p class="card-kicker">DU WURDEST EINGELADEN</p>
+          <h2>Raum beitreten</h2>
+          <p>Gib den fünfstelligen Code ein, den dein Mitspieler dir geschickt hat.</p>
+          <form id="joinForm" class="join-form">
+            <input id="roomCodeInput" type="text" maxlength="5" placeholder="RAUM-CODE" autocomplete="off" aria-label="Raumcode">
+            <button class="primary-button" type="submit">Beitreten <span>→</span></button>
+          </form>
+        </article>
+      </div>
+
+      <div class="how-card">
+        <div class="how-icon">⌘</div>
+        <div>
+          <strong>So funktioniert es</strong>
+          <p>Alle Geräte müssen im selben WLAN oder LAN sein. Öffne auf jedem Gerät dieselbe lokale Server-Adresse. Es ist kein Internetzugang nötig.</p>
+        </div>
+        <div class="how-steps"><span>01 <b>Server starten</b></span><span>02 <b>Raum teilen</b></span><span>03 <b>Losspielen</b></span></div>
+      </div>
+    </section>
+
+    <section class="game-view" id="gameView" hidden>
+      <div class="room-topline">
+        <button class="back-button" id="leaveButton" type="button">← Lobby</button>
+        <div class="room-code-box">
+          <span>RAUMCODE</span>
+          <strong id="roomCode">-----</strong>
+          <button id="copyButton" type="button" aria-label="Raumlink kopieren">Link kopieren ↗</button>
+        </div>
+      </div>
+
+      <div class="game-heading">
+        <div>
+          <p class="card-kicker">SPIEL 01 · ZWEI SPIELER</p>
+          <h2>Tic-Tac-Toe<span class="heading-dot">.</span></h2>
+        </div>
+        <span class="live-pill"><i></i> LIVE IM NETZWERK</span>
+      </div>
+
+      <div class="players-row">
+        <div class="player-card" id="playerX">
+          <div class="player-symbol x-symbol">×</div>
+          <div><span class="player-label">SPIELER X</span><strong class="player-name" id="playerXName">Warte auf Spieler…</strong></div>
+          <span class="you-tag" id="youX" hidden>DU</span>
+        </div>
+        <div class="versus">VS</div>
+        <div class="player-card" id="playerO">
+          <div class="player-symbol o-symbol">○</div>
+          <div><span class="player-label">SPIELER O</span><strong class="player-name" id="playerOName">Warte auf Spieler…</strong></div>
+          <span class="you-tag" id="youO" hidden>DU</span>
+        </div>
+      </div>
+
+      <div class="game-area">
+        <div class="game-status" id="gameStatus" aria-live="polite">
+          <span class="status-pulse"></span>
+          <strong>Warte auf Mitspieler…</strong>
+        </div>
+        <div class="board" id="board" role="group" aria-label="Tic-Tac-Toe Spielfeld">
+          <button class="cell" data-index="0" aria-label="Feld 1"></button>
+          <button class="cell" data-index="1" aria-label="Feld 2"></button>
+          <button class="cell" data-index="2" aria-label="Feld 3"></button>
+          <button class="cell" data-index="3" aria-label="Feld 4"></button>
+          <button class="cell" data-index="4" aria-label="Feld 5"></button>
+          <button class="cell" data-index="5" aria-label="Feld 6"></button>
+          <button class="cell" data-index="6" aria-label="Feld 7"></button>
+          <button class="cell" data-index="7" aria-label="Feld 8"></button>
+          <button class="cell" data-index="8" aria-label="Feld 9"></button>
+        </div>
+        <div class="game-actions">
+          <button class="secondary-button" id="resetButton" type="button">↻ Neue Runde</button>
+          <span>Die Züge werden direkt synchronisiert.</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="page-footer">LOCAL PLAY <span>•</span> EIN KLEINES EXPERIMENT FÜR DEIN NETZWERK</p>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
